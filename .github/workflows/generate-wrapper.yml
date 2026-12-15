@@ -11,11 +11,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Extrair projeto
+     - name: Extrair projeto
         run: |
-          unzip -q ScorpionsModding_GITHUB_ACTIONS_PRONTO.zip -d projeto
-          echo "Arquivos encontrados:"
-          find projeto -maxdepth 4 -type f | head -50
+          mkdir -p projeto
+          echo "Procurando arquivo ZIP..."
+          ZIP_FILE=$(find . -type f -iname "*.zip" -print -quit)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERRO: Nenhum arquivo ZIP encontrado!"
+            exit 1
+          fi
+
+          echo "Arquivo encontrado: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d projeto
           echo "PROJECT_DIR=projeto" >> "$GITHUB_ENV"
 
       - name: Configurar Java 17
