@@ -14,6 +14,8 @@ jobs:
       - name: Extrair projeto
         run: |
           unzip -q ScorpionsModding_GITHUB_ACTIONS_PRONTO.zip -d projeto
+          echo "Arquivos encontrados:"
+          find projeto -maxdepth 4 -type f | head -50
           echo "PROJECT_DIR=projeto" >> "$GITHUB_ENV"
 
       - name: Configurar Java 17
@@ -36,11 +38,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
-      - name: Extrair projeto
-        run: |
-          unzip -q ScorpionsModding_GITHUB_ACTIONS_PRONTO.zip -d projeto
-          echo "PROJECT_DIR=projeto/ScorpionsModding_GITHUB_ACTIONS_PRONTO" >> $GITHUB_ENV
 
       - name: Gerar Gradle Wrapper oficial
         working-directory: ${{ env.PROJECT_DIR }}
