@@ -1,4 +1,5 @@
 
+
 name: Gerar Wrapper e Compilar APK
 
 on:
@@ -10,12 +11,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-     - name: Extrair projeto
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Extrair projeto
         run: |
           mkdir -p projeto
+
           echo "Procurando arquivo ZIP..."
-          ZIP_FILE=$(find . -type f -iname "*.zip" -print -quit)
+
+          ZIP_FILE=$(find . -type f -iname "*.zip" ! -path "./projeto/*" -print -quit)
 
           if [ -z "$ZIP_FILE" ]; then
             echo "ERRO: Nenhum arquivo ZIP encontrado!"
@@ -23,8 +30,21 @@ jobs:
           fi
 
           echo "Arquivo encontrado: $ZIP_FILE"
+
           unzip -q "$ZIP_FILE" -d projeto
-          echo "PROJECT_DIR=projeto" >> "$GITHUB_ENV"
+
+          SETTINGS_FILE=$(find projeto -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" \) -print -quit)
+
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERRO: settings.gradle não encontrado!"
+            find projeto -maxdepth 4 -type f | head -50
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+
+          echo "Projeto encontrado em: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
@@ -53,7 +73,7 @@ jobs:
 
       - name: Compilar APK
         working-directory: ${{ env.PROJECT_DIR }}
-        run: ./gradlew --no-daemon assembleDebug
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
 
       - name: Publicar Gradle Wrapper
         if: always()
@@ -61,9 +81,9 @@ jobs:
         with:
           name: gradle-wrapper-8.7
           path: |
-            projeto/ScorpionsModding_GITHUB_ACTIONS_PRONTO/gradlew
-            projeto/ScorpionsModding_GITHUB_ACTIONS_PRONTO/gradlew.bat
-            projeto/ScorpionsModding_GITHUB_ACTIONS_PRONTO/gradle/wrapper/
+            projeto/**/gradlew
+            projeto/**/gradlew.bat
+            projeto/**/gradle/wrapper/**
           if-no-files-found: warn
 
       - name: Publicar APK
@@ -71,5 +91,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ScorpionsModding-APK
-          path: projeto/ScorpionsModding_GITHUB_ACTIONS_PRONTO/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
