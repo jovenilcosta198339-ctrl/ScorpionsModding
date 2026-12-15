@@ -10,10 +10,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Baixar projeto
-        uses: actions/checkout@v4
+      - name: Extrair projeto
+        run: |
+          unzip -q ScorpionsModding_GITHUB_ACTIONS_PRONTO.zip -d projeto
+          echo "PROJECT_DIR=projeto" >> "$GITHUB_ENV"
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
